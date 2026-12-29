@@ -19,11 +19,25 @@ import {
 // already there, and come back as path mentions (a folder as `folder/`). The
 // composer's attach button takes the same path, for phones that cannot drop files.
 
+type ChatUpload = { id: number; label: string; progress: number };
+export type ChatUploadUpdate = ChatUpload | { id: number };
+let nextUploadId = 0;
+
+/** Drops can overlap. An update with just the id retires only that request. */
+export function updateChatUploads(uploads: ChatUpload[], update: ChatUploadUpdate): ChatUpload[] {
+  if (!("progress" in update)) return uploads.filter((item) => item.id !== update.id);
+  const index = uploads.findIndex((item) => item.id === update.id);
+  if (index === -1) return [...uploads, update];
+  if (uploads[index].progress === update.progress) return uploads;
+  return uploads.map((item) => item.id === update.id ? update : item);
+}
+
 /** The parts of the composer a drop writes to. */
 export interface ChatDropComposer {
   insertText: (text: string) => void;
   addSessionReference: (reference: SessionReferenceTarget) => void;
   addImages: (files: File[]) => void;
+  updateUpload?: (update: ChatUploadUpdate) => void;
 }
 
 /** Where a drop on the chat goes: the chat's folder, its composer and its notices. */
@@ -47,6 +61,8 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
     return;
   }
   const names = (list: string[]) => summarizeNames(list, (count) => t("files.moreNames", { count }));
+  const updateUpload = composerRef?.current?.updateUpload;
+  let clearProgress: (() => void) | undefined;
   try {
     const { items, empty, failed } = await collectDroppedItems(dropped);
     if (failed.length > 0) {
@@ -59,7 +75,14 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
       addNotice({ type: "error", message: t("files.uploadTooLarge", { size: formatImageBytes(total), limit: formatImageBytes(MAX_UPLOAD_TOTAL_BYTES) }) });
       return;
     }
-    const { status, data } = await upload(cwd, items, "skip");
+    const id = nextUploadId++;
+    const label = dropped.length === 1 && dropped[0].kind === "file"
+      ? t("chat.uploadingFile", { name: dropped[0].file.name })
+      : items.length === 1 ? t("chat.uploadingOneFile") : t("chat.uploadingFiles", { count: items.length });
+    const onProgress = (progress: number) => updateUpload?.({ id, label, progress });
+    clearProgress = () => updateUpload?.({ id });
+    onProgress(0);
+    const { status, data } = await upload(cwd, items, "skip", onProgress);
     if (status !== 200 && status !== 207) throw new Error(data.error ?? `HTTP ${status}`);
     const uploaded = data.uploaded ?? [];
     const skipped = data.skipped ?? [];
@@ -78,6 +101,8 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
     }
   } catch (uploadError) {
     addNotice({ type: "error", message: t("chat.dropFailed", { message: errorMessage(uploadError) }) });
+  } finally {
+    clearProgress?.();
   }
 }
 

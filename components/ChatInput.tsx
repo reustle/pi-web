@@ -4,6 +4,7 @@ import type { MessageKey } from "@/lib/i18n/types";
 import React, {
   memo,
   useRef,
+  useReducer,
   useState,
   useCallback,
   useEffect,
@@ -15,6 +16,7 @@ import React, {
 import type { BuiltinSlashCommandResult, CompactResultInfo, QueuedMessages, SlashCommandInfo } from "@/hooks/useAgentSession";
 import type { SkillsResponse } from "@/lib/api-types";
 import type { SessionInfo, UserMessage } from "@/lib/types";
+import { updateChatUploads, type ChatUploadUpdate } from "@/lib/chat-drop";
 import {
   clearDraft,
   getDraft,
@@ -198,6 +200,7 @@ export interface ChatInputHandle {
   replaceMessage: (message: UserMessage) => void;
   prependText: (text: string) => void;
   addImages: (files: File[]) => void;
+  updateUpload: (update: ChatUploadUpdate) => void;
   rekeyDraft: (previousKey: string, nextKey: string) => void;
   restoreSubmission: (text: string, images?: ChatDraftImage[], targetDraftKey?: string) => void;
   focus: () => void;
@@ -459,6 +462,23 @@ function paletteCardStyle(active: boolean): React.CSSProperties {
   };
 }
 
+// Keep XHR progress updates local to the status lines, even for a large draft.
+function UploadStatus({ handleRef }: { handleRef: React.Ref<ChatInputHandle["updateUpload"]> }) {
+  const [uploads, dispatch] = useReducer(updateChatUploads, []);
+  useImperativeHandle(handleRef, () => dispatch, []);
+  return uploads.map(({ id, label, progress }) => (
+    <div key={id} role="progressbar" aria-label={label} aria-valuenow={progress} style={{ marginBottom: 6 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--text-muted)", fontSize: 12 }}>
+        <span title={label} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
+        <span style={{ fontSize: 10, fontVariantNumeric: "tabular-nums" }}>{progress}%</span>
+      </div>
+      <div style={{ height: 3, marginTop: 4, overflow: "hidden", borderRadius: 2, background: "var(--border)" }}>
+        <div style={{ width: `${progress}%`, height: "100%", background: "var(--text-muted)", transition: "width 120ms ease" }} />
+      </div>
+    </div>
+  ));
+}
+
 // Memoized: its props hold still while a reply streams or a tool runs, and the
 // chat around it re-renders through both.
 export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatInput({
@@ -489,6 +509,7 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   const [toolDropdownOpen, setToolDropdownOpen] = useState(false);
   const [thinkingDropdownOpen, setThinkingDropdownOpen] = useState(false);
   const [controlsMenuOpen, setControlsMenuOpen] = useState(false);
+  const uploadRef = useRef<ChatInputHandle["updateUpload"]>(null);
   const [attachedImages, setAttachedImages] = useState<AttachedImage[]>(() => (
     draftKey ? draftImagesToAttachedImages(getDraft(draftKey)?.images) : []
   ));
@@ -598,6 +619,7 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
 
   useImperativeHandle(ref, () => ({
     addSessionReference,
+    updateUpload: (update) => uploadRef.current?.(update),
     setText(text: string) {
       const ta = textareaRef.current;
       if (!ta) {
@@ -2103,6 +2125,7 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
           </div>
         )}
 
+        <UploadStatus handleRef={uploadRef} />
         {/* Main input */}
         <div style={{ position: "relative", minWidth: 0 }}>
           {historyMenuOpen && !extensionUiOpen && inputHistory.length > 0 && (
