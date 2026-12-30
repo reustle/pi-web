@@ -996,6 +996,8 @@ export const zhCNLocale: LocalePlugin = {
     "chat.uploadingFile": "正在上传 {name}",
     "chat.uploadingOneFile": "正在上传 1 个文件",
     "chat.uploadingFiles": "正在上传 {count} 个文件",
+    "chat.cancelUpload": "取消上传",
+    "chat.uploadCancelled": "已取消上传",
     "chat.dropUploaded": "已将 {count} 个文件复制到工作目录",
     "chat.dropAlreadyExists": "工作目录中已有同名文件，未覆盖，引用的是已有文件：{names}",
     "chat.dropFailed": "上传失败：{message}",

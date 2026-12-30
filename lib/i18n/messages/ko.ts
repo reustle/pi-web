@@ -996,6 +996,8 @@ export const koLocale: LocalePlugin = {
     "chat.uploadingFile": "{name} 업로드 중",
     "chat.uploadingOneFile": "파일 1개 업로드 중",
     "chat.uploadingFiles": "파일 {count}개 업로드 중",
+    "chat.cancelUpload": "업로드 취소",
+    "chat.uploadCancelled": "업로드가 취소되었습니다",
     "chat.dropUploaded": "작업 폴더에 파일 {count}개를 업로드했습니다",
     "chat.dropAlreadyExists": "작업 폴더에 이미 같은 이름의 파일이 있어 덮어쓰지 않고 기존 파일을 멘션했습니다: {names}",
     "chat.dropFailed": "업로드 실패: {message}",

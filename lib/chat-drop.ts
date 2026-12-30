@@ -19,7 +19,7 @@ import {
 // already there, and come back as path mentions (a folder as `folder/`). The
 // composer's attach button takes the same path, for phones that cannot drop files.
 
-type ChatUpload = { id: number; label: string; progress: number };
+type ChatUpload = { id: number; label: string; progress: number; cancel: () => void };
 export type ChatUploadUpdate = ChatUpload | { id: number };
 let nextUploadId = 0;
 
@@ -62,6 +62,7 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
   }
   const names = (list: string[]) => summarizeNames(list, (count) => t("files.moreNames", { count }));
   const updateUpload = composerRef?.current?.updateUpload;
+  const controller = new AbortController();
   let clearProgress: (() => void) | undefined;
   try {
     const { items, empty, failed } = await collectDroppedItems(dropped);
@@ -79,10 +80,12 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
     const label = dropped.length === 1 && dropped[0].kind === "file"
       ? t("chat.uploadingFile", { name: dropped[0].file.name })
       : items.length === 1 ? t("chat.uploadingOneFile") : t("chat.uploadingFiles", { count: items.length });
-    const onProgress = (progress: number) => updateUpload?.({ id, label, progress });
+    const cancel = () => controller.abort();
+    const onProgress = (progress: number) => updateUpload?.({ id, label, progress, cancel });
     clearProgress = () => updateUpload?.({ id });
     onProgress(0);
-    const { status, data } = await upload(cwd, items, "skip", onProgress);
+    const { status, data } = await upload(cwd, items, "skip", onProgress, controller.signal);
+    controller.signal.throwIfAborted();
     if (status !== 200 && status !== 207) throw new Error(data.error ?? `HTTP ${status}`);
     const uploaded = data.uploaded ?? [];
     const skipped = data.skipped ?? [];
@@ -100,7 +103,11 @@ export async function uploadDroppedItems(dropped: DroppedItem[], target: ChatDro
       addNotice({ type: "error", message: t("chat.dropFailed", { message: names(errors.map((failure) => `${failure.name}: ${failure.error}`)) }) });
     }
   } catch (uploadError) {
-    addNotice({ type: "error", message: t("chat.dropFailed", { message: errorMessage(uploadError) }) });
+    if (controller.signal.aborted) {
+      addNotice({ type: "info", message: t("chat.uploadCancelled") });
+    } else {
+      addNotice({ type: "error", message: t("chat.dropFailed", { message: errorMessage(uploadError) }) });
+    }
   } finally {
     clearProgress?.();
   }

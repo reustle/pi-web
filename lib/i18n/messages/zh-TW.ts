@@ -996,6 +996,8 @@ export const zhTWLocale: LocalePlugin = {
     "chat.uploadingFile": "正在上傳 {name}",
     "chat.uploadingOneFile": "正在上傳 1 個檔案",
     "chat.uploadingFiles": "正在上傳 {count} 個檔案",
+    "chat.cancelUpload": "取消上傳",
+    "chat.uploadCancelled": "已取消上傳",
     "chat.dropUploaded": "已將 {count} 個檔案複製到工作目錄",
     "chat.dropAlreadyExists": "工作目錄中已有同名檔案，未覆寫，引用的是既有檔案：{names}",
     "chat.dropFailed": "上傳失敗：{message}",

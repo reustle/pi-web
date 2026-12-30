@@ -464,13 +464,20 @@ function paletteCardStyle(active: boolean): React.CSSProperties {
 
 // Keep XHR progress updates local to the status lines, even for a large draft.
 function UploadStatus({ handleRef }: { handleRef: React.Ref<ChatInputHandle["updateUpload"]> }) {
+  const { t } = useI18n();
   const [uploads, dispatch] = useReducer(updateChatUploads, []);
   useImperativeHandle(handleRef, () => dispatch, []);
-  return uploads.map(({ id, label, progress }) => (
-    <div key={id} role="progressbar" aria-label={label} aria-valuenow={progress} style={{ marginBottom: 6 }}>
+  return uploads.map(({ id, label, progress, cancel }) => (
+    <div key={id} style={{ marginBottom: 6 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--text-muted)", fontSize: 12 }}>
-        <span title={label} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 10, fontVariantNumeric: "tabular-nums" }}>{progress}%</span>
+        <span
+          role="progressbar" aria-label={label} aria-valuenow={progress} title={label}
+          style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+        >
+          {label}
+        </span>
+        <span aria-hidden="true" style={{ fontSize: 10, fontVariantNumeric: "tabular-nums" }}>{progress}%</span>
+        <DismissButton onClick={cancel} title={t("chat.cancelUpload")} />
       </div>
       <div style={{ height: 3, marginTop: 4, overflow: "hidden", borderRadius: 2, background: "var(--border)" }}>
         <div style={{ width: `${progress}%`, height: "100%", background: "var(--text-muted)", transition: "width 120ms ease" }} />

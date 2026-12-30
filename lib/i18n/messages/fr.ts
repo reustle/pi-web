@@ -996,6 +996,8 @@ export const frLocale: LocalePlugin = {
     "chat.uploadingFile": "Téléversement de {name}",
     "chat.uploadingOneFile": "Téléversement de 1 fichier",
     "chat.uploadingFiles": "Téléversement de {count} fichiers",
+    "chat.cancelUpload": "Annuler le téléversement",
+    "chat.uploadCancelled": "Téléversement annulé",
     "chat.dropUploaded": "{count} fichier(s) copié(s) dans le répertoire de travail",
     "chat.dropAlreadyExists": "Déjà présent dans le répertoire de travail et non remplacé ; la mention pointe vers le fichier existant : {names}",
     "chat.dropFailed": "Échec du téléversement : {message}",

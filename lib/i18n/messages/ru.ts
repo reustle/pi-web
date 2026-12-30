@@ -996,6 +996,8 @@ export const ruLocale: LocalePlugin = {
     "chat.uploadingFile": "Загрузка {name}",
     "chat.uploadingOneFile": "Загрузка 1 файла",
     "chat.uploadingFiles": "Загрузка файлов: {count}",
+    "chat.cancelUpload": "Отменить загрузку",
+    "chat.uploadCancelled": "Загрузка отменена",
     "chat.dropUploaded": "Скопировано файлов в рабочий каталог: {count}",
     "chat.dropAlreadyExists": "Уже находится в рабочем каталоге и не заменен; упоминание указывает на существующий файл: {names}",
     "chat.dropFailed": "Не удалось загрузить: {message}",

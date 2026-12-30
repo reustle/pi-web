@@ -996,6 +996,8 @@ export const enMessages = {
   "chat.uploadingFile": "Uploading {name}",
   "chat.uploadingOneFile": "Uploading 1 file",
   "chat.uploadingFiles": "Uploading {count} files",
+  "chat.cancelUpload": "Cancel upload",
+  "chat.uploadCancelled": "Upload cancelled",
   "chat.dropUploaded": "Copied {count} file(s) into the working directory",
   "chat.dropAlreadyExists": "Already in the working directory and not replaced; the mention points to the existing file: {names}",
   "chat.dropFailed": "Upload failed: {message}",

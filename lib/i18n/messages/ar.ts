@@ -996,6 +996,8 @@ export const arLocale: LocalePlugin = {
     "chat.uploadingFile": "جارٍ رفع {name}",
     "chat.uploadingOneFile": "جارٍ رفع ملف واحد",
     "chat.uploadingFiles": "عدد الملفات الجاري رفعها: {count}",
+    "chat.cancelUpload": "إلغاء الرفع",
+    "chat.uploadCancelled": "تم إلغاء الرفع",
     "chat.dropUploaded": "عدد الملفات المنسوخة إلى مجلد العمل: {count}",
     "chat.dropAlreadyExists": "موجودة بالفعل في مجلد العمل ولم تُستبدل؛ تشير الإشارة إلى الملف الموجود: {names}",
     "chat.dropFailed": "فشل الرفع: {message}",
